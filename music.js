@@ -87,11 +87,6 @@ if (window.SONGS?.length) {
     if (!hushed && audio.currentTime) place = audio.currentTime; $('bar').style.transform = `scaleX(${audio.currentTime / audio.duration || 0})`; };
   if ('mediaSession' in navigator) for (const [k, f] of [['play', toggle], ['pause', toggle], ['nexttrack', next]]) try { navigator.mediaSession.setActionHandler(k, f); } catch { /* not supported */ }
 
-  // Dip the song while a present opens. (iPhones don't let a page change the volume; there it simply plays on.)
-  let dip; Music.dip = ms => {
-    const slide = to => { clearInterval(dip); dip = setInterval(() => { const d = to - audio.volume; if (Math.abs(d) < .03) { audio.volume = to; clearInterval(dip); } else audio.volume = Math.min(1, Math.max(0, audio.volume + Math.sign(d) * .03)); }, 16); };
-    slide(.35); setTimeout(slide, ms, 1);
-  };
   Music.menu = openPicker;
   // Step aside for the friend's video or a voice note, then carry on.
   // Phones often pause the song themselves before we can, so what counts is whether it was wanted, not whether it was still playing.

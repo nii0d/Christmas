@@ -7,7 +7,7 @@ const BULBS = ['#ff5a5f', '#ffd35c', '#5ed39b', '#6db7ff', '#ff9a4d'];
 /* ---------- real 3D presents ---------- */
 // Fetched while they choose a song. Anything that goes wrong just means the pictures are used instead.
 let load3d = null, real = null, rocker = null;
-const get3d = () => load3d ??= calm || navigator.connection?.saveData ? Promise.resolve(null) : import('./3d/present.js').then(m => { m.cue.on = (name, v) => { if (name === 'shake') Music.dip?.(v + 1300); Sfx[name](v); }; return m; }).catch(e => { console.warn('No 3D here, using pictures.', e); return null; });
+const get3d = () => load3d ??= calm || navigator.connection?.saveData ? Promise.resolve(null) : import('./3d/present.js').catch(e => { console.warn('No 3D here, using pictures.', e); return null; });
 async function ready3d(i) {
   try { return await Promise.race([get3d().then(async m => m && await m.prepare(i) ? m : null), new Promise(r => setTimeout(r, 2500, null))]); }
   catch (e) { console.warn('No 3D here, using pictures.', e); return null; }
@@ -264,7 +264,7 @@ $('askForm').onsubmit = e => {
     await keyboardAway();
     body.dataset.state = 'burst';
     if (real) await real.burst(() => navigator.vibrate?.(30), () => { body.classList.add('boom'); navigator.vibrate?.([20, 40, 60]); confetti($('body')); });
-    else { await wait(250); Sfx.pop(); navigator.vibrate?.([15, 60, 25]); confetti(); await wait(720); }
+    else { await wait(250); navigator.vibrate?.([15, 60, 25]); confetti(); await wait(720); }
     body.dataset.state = 'open'; end3d(); $('reveal').hidden = false; scrollTo(0, 0);
     $('wish').focus({ preventScroll: true });
     if ($('screen').querySelector('iframe')) Music.hush(); // YouTube can't tell us when it starts, so stop the song first
@@ -366,7 +366,7 @@ $('chest').onclick = async e => {
     extra.ready = blob; say('extraNote', '');
     if (real) {
       rocker.stop(); await real.open(() => { navigator.vibrate?.([20, 40, 60]); confetti(box); }); await real.sink(); end3d();
-    } else { box.classList.add('open'); Sfx.pop(); navigator.vibrate?.([15, 60, 25]); await wait(420); confetti(box); await wait(480); }
+    } else { box.classList.add('open'); navigator.vibrate?.([15, 60, 25]); await wait(420); confetti(box); await wait(480); }
     box.hidden = true; $('extraTitle').textContent = 'This one’s yours';
     $('prize').replaceChildren(img); $('prize').style.setProperty('--pic', `url("${img.src}")`); $('prize').classList.add('lit'); $('prize').hidden = $('choose').hidden = false;
     const { link } = extra.file; // a gift that lives on another page: Accept is the way there

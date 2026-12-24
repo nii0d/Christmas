@@ -163,15 +163,13 @@ const lin = x => x, out3 = x => 1 - (1 - x) ** 3, in3 = x => x ** 3, io = x => x
 const tween = (ms, fn, ease = lin) => new Promise(done => { jobs.add({ t: 0, ms, fn, ease, done }); go(); });
 const to = (ms, goal, ease = out3) => { let from; return tween(ms, k => { from ??= Object.fromEntries(Object.keys(goal).map(n => [n, pose[n]])); for (const n in goal) pose[n] = from[n] + (goal[n] - from[n]) * k; }, ease); };
 const pause = ms => tween(ms, () => {});
-export const cue = { on: null }; // app.js listens here and plays the matching sound
-const thud = (deep = .16) => (deep > .08 && cue.on?.('thud', deep), tween)(620, k => { pose.sq = 1 - deep * Math.exp(-5 * k) * Math.cos(k * 17); }).then(() => { pose.sq = 1; });
+const thud = (deep = .16) => tween(620, k => { pose.sq = 1 - deep * Math.exp(-5 * k) * Math.cos(k * 17); }).then(() => { pose.sq = 1; });
 function burstSparks() {
   for (let i = 0; i < N; i++) { const a = Math.random() * 6.28, r = Math.random() * .5, s = .8 + Math.random() * 2.6; sparkPos.set([Math.cos(a) * r + pose.x, G.h + pose.y, Math.sin(a) * r], i * 3); sparkVel.set([Math.cos(a) * s, 3.2 + Math.random() * 4.6, Math.sin(a) * s], i * 3); }
   return tween(1300, (_, t, dt) => { for (let i = 0; i < N * 3; i++) { if (i % 3 === 1) sparkVel[i] -= 6.5 * dt; sparkPos[i] += sparkVel[i] * dt; } sparks.geometry.attributes.position.needsUpdate = true; pose.spark = t < .5 ? 1 : 2 - t * 2; });
 }
 // It rattles harder and harder, light leaking from under the lid, then the lid goes.
 async function windUp(ms, base = 0) {
-  cue.on?.('shake', ms);
   await tween(ms, (_, t) => {
     const f = t * t, w = t * ms / 1000;
     pose.roll = Math.sin(w * 31) * (.02 + .1 * f); pose.x = Math.sin(w * 43) * .05 * f; pose.y = base + Math.abs(Math.sin(w * 15)) * .12 * f; pose.pitch = Math.sin(w * 24) * .04 * f;
@@ -180,7 +178,6 @@ async function windUp(ms, base = 0) {
   await to(130, { sq: .8, ly: -.03, lr: 0, roll: 0, x: 0, y: base, pitch: 0 }, out3); // one last crouch
 }
 function blast() {
-  cue.on?.('pop');
   burstSparks(); to(160, { glow: 2.2, beam: .95 }, out3); to(220, { sq: 1.12 }, out3).then(() => to(420, { sq: 1 }, io));
   return to(760, { ly: 6.2, lx: 1.5, lz: 1.2, lr: -2.6, lp: 1.9, ls: 2.4 }, x => 1 - (1 - x) ** 2);
 }
@@ -201,7 +198,7 @@ export async function fly(ms) {
 }
 // The lid pops, swings over and leans behind; the question's window comes up from inside.
 export async function lift() {
-  cue.on?.('lid'); pose.split = true; pose.sq = 1; to(500, { glow: .5 });
+  pose.split = true; pose.sq = 1; to(500, { glow: .5 });
   await to(430, { lx: -.55, ly: 1.35, lr: .23 }, out3); pose.sq = 1;
   await to(560, { lx: -1.15, ly: -.33, lz: -1.25, lr: .6 }, io); thud(.03);
 }
