@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A present for you</title>
+<meta name="description" content="There's a Christmas present here with your name on it.">
+<meta property="og:title" content="A present for you">
+<meta property="og:description" content="There's a Christmas present here with your name on it.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1d0d0b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23c8202f' d='M4 13h24v16H4z'/%3E%3Cpath fill='%23e2394a' d='M2 9h28v6H2z'/%3E%3Cpath fill='%23f6c343' d='M14 9h4v20h-4zM16 9C8 9 7 2 11 2s5 7 5 7 1-7 5-7 3 7-5 7'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Berkshire+Swash&family=Nunito:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="preload" as="image" href="img/tree.webp" fetchpriority="high">
+</head>
+<body data-state="name">
+
+<div class="room"><picture><source media="(min-aspect-ratio:1/1)" srcset="img/cabin-wide.webp"><img src="img/cabin-tall.webp" alt=""></picture><i class="fire"></i></div>
+<svg class="lights" aria-hidden="true"></svg>
+<canvas id="snow" aria-hidden="true"></canvas>
+
+<main class="stage" id="stage">
+  <div class="wood"><div class="grove" id="grove">
+    <img class="tree" src="img/tree.webp" width="1080" height="1404" alt="A decorated Christmas tree with a gold star, little hanging heads for ornaments, and a pile of presents underneath">
+  </div></div>
+
+  <form class="box" id="nameForm" autocomplete="off">
+    <svg class="holly" viewBox="0 0 120 60" aria-hidden="true">
+      <path fill="#1d5a4c" d="M58 34C50 20 44 26 38 14 32 22 24 12 18 20 12 18 8 24 2 26c8 4 10 12 18 10 4 8 12 0 18 8 6-10 14-2 20-10z"/>
+      <path fill="#17473d" d="M62 34c8-14 14-8 20-20 6 8 14-2 20 6 6-2 10 4 16 6-8 4-10 12-18 10-4 8-12 0-18 8-6-10-14-2-20-10z"/>
+      <g fill="#e2394a"><circle cx="50" cy="38" r="10"/><circle cx="70" cy="38" r="10"/><circle cx="60" cy="24" r="10"/></g>
+      <g fill="#fff" opacity=".7"><circle cx="47" cy="35" r="2.5"/><circle cx="67" cy="35" r="2.5"/><circle cx="57" cy="21" r="2.5"/></g>
+    </svg>
+    <h1>One of these presents is yours</h1>
+    <label for="nameInput">Your name</label>
+    <div class="row">
+      <input id="nameInput" type="text" maxlength="60" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-describedby="nameNote">
+      <button type="submit">Find it</button>
+    </div>
+    <p class="note" id="nameNote" role="status"></p>
+  </form>
+
+  <div class="dim"></div>
+  <div class="gift" id="gift"><div class="drift" id="drift"><div class="body" id="body">
+    <div class="glow"></div>
+    <img class="lid" alt=""><img class="back" alt="">
+    <div class="tag" id="tag" hidden>
+      <svg class="string" viewBox="0 0 60 60" aria-hidden="true"><path fill="none" stroke="#f6c343" stroke-width="4" stroke-linecap="round" d="M30 56C4 34 8 6 24 8s14 26 6 48C44 40 54 26 46 16"/></svg>
+      <form id="askForm" autocomplete="off">
+        <h2 id="hello"></h2>
+        <label for="askInput" id="question"></label>
+        <input id="askInput" type="text" maxlength="120" autocapitalize="off" autocorrect="off" enterkeyhint="go" aria-describedby="askNote">
+        <p class="note" id="askNote" role="status"></p>
+        <button type="submit">Unwrap it</button>
+        <button type="button" class="quiet" id="notMe">That’s not me</button>
+      </form>
+    </div>
+    <img class="front" alt=""><img class="closed" alt="">
+  </div></div></div>
+</main>
+
+<article class="reveal" id="reveal" hidden>
+  <h2 id="wish" tabindex="-1"></h2>
+  <div class="frame" id="frame" hidden><div class="screen" id="screen"></div></div>
+  <section class="letter" id="letter"></section>
+  <div class="more" id="more"></div>
+  <button type="button" id="again">Wrap it back up</button>
+</article>
+
+<dialog id="picker" aria-labelledby="pickTitle">
+  <header>
+    <div class="art" id="collage"></div>
+    <div><h2 id="pickTitle">Christmas songs</h2><p>Pick one to play while you open your present</p></div>
+    <button type="button" id="shuffle" aria-label="Play a random song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg></button>
+    <button type="button" id="closePicker" aria-label="Close" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.6 4.6 6l6 6-6 6L6 19.4l6-6 6 6 1.4-1.4-6-6 6-6L18 4.6l-6 6z"/></svg></button>
+  </header>
+  <ol id="songs"></ol>
+</dialog>
+<section class="mini" id="mini" aria-label="Music player" hidden>
+  <button type="button" id="reopen" aria-label="Choose another song"><span class="art" id="nowArt"></span><span class="what"><b id="nowTitle"></b><small id="nowArtist"></small></span></button>
+  <button type="button" id="toggle" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pause" d="M6 4h4.5v16H6zM13.5 4H18v16h-4.5z"/><path class="play" d="M7 4.5v15l13-7.5z"/></svg></button>
+  <button type="button" id="next" aria-label="Next song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5v15l11-7.5zM17 4.5h2.8v15H17z"/></svg></button>
+  <i id="bar"></i>
+</section>
+
+<noscript><p class="nojs">This present needs JavaScript to open. Turn it on and reload the page.</p></noscript>
+<script src="shared.js"></script>
+<script src="data.js"></script>
+<script src="music.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
