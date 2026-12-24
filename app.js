@@ -67,6 +67,16 @@ function wake() {
 }
 if (window.SONGS?.length && !calm) { body.classList.add('asleep'); document.addEventListener('songchosen', wake, { once: true }); }
 
+// The welcome: the title steps out, the tree settles into its place, then the songs come up.
+$('begin').onclick = async () => {
+  $('begin').disabled = true;
+  if (!calm) await Promise.all(['greeting', 'begin'].map(id => $(id).animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-18px)' }], { duration: 260, easing: 'ease-in', fill: 'forwards' }).finished));
+  const a = $('grove').getBoundingClientRect(); body.dataset.state = 'name'; const b = $('grove').getBoundingClientRect();
+  $('greeting').getAnimations().forEach(x => x.cancel()); // it's needed again at the end
+  if (!calm) $('grove').animate([{ transformOrigin: '0 0', transform: `translate(${a.left - b.left}px,${a.top - b.top}px) scale(${a.width / b.width})` }, { transformOrigin: '0 0', transform: 'none' }], { duration: 900, easing: 'cubic-bezier(.45,0,.15,1)' });
+  Music.menu?.();
+};
+
 /* ---------- sparks from the fire, and confetti ---------- */
 const canvas = $('snow'), ctx = canvas.getContext('2d');
 let W, H, flakes = [], bits = [], last = 0;
@@ -312,7 +322,9 @@ $('chest').onclick = async () => {
     box.classList.add('open'); navigator.vibrate?.([15, 60, 25]); await wait(420); confetti(box); await wait(480);
     box.hidden = true; $('extraTitle').textContent = 'This one’s yours';
     $('prize').replaceChildren(img); $('prize').hidden = $('choose').hidden = false;
-    $('accept').focus({ preventScroll: true });
+    const { link } = extra.file; // a gift that lives on another page: Accept is the way there
+    $('accept').hidden = !!link; $('acceptLink').hidden = !link; if (link) $('acceptLink').href = link;
+    (link ? $('acceptLink') : $('accept')).focus({ preventScroll: true });
   } catch (e) { console.error(e); say('extraNote', 'It didn’t load. Check your connection and tap the box again.'); box.disabled = false; }
 };
 
@@ -335,6 +347,9 @@ $('accept').onclick = async () => {
     if (e.name !== 'AbortError') { console.error(e); say('extraNote', 'That didn’t save. Press and hold the picture to save it.'); } // AbortError: they closed the share sheet
   } finally { $('accept').disabled = false; }
 };
+$('acceptLink').onclick = () => setTimeout(() => { // the link opens by itself; this is what's waiting when they come back
+  $('extraTitle').textContent = 'It’s yours. Enjoy!'; say('extraNote', 'Press and hold the picture to save it.'); finish(true);
+}, 300);
 $('decline').onclick = async () => {
   $('choose').hidden = true; $('extraTitle').textContent = ''; say('extraNote', '');
   if (!calm) await shred($('prize').querySelector('img'));

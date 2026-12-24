@@ -16,17 +16,19 @@
 <link rel="stylesheet" href="style.css">
 <link rel="preload" as="image" href="img/tree.webp" fetchpriority="high">
 </head>
-<body data-state="name">
+<body data-state="welcome">
 
 <div class="room"><picture><source media="(min-aspect-ratio:1/1)" srcset="img/cabin-wide.webp"><img src="img/cabin-tall.webp" alt=""></picture><i class="fire"></i></div>
 <svg class="lights" aria-hidden="true"></svg>
 <canvas id="snow" aria-hidden="true"></canvas>
 
 <main class="stage" id="stage">
-  <p class="greeting" aria-hidden="true">Merry Christmas</p>
+  <p class="greeting" id="greeting">Merry Christmas</p>
   <div class="wood"><div class="grove" id="grove">
     <img class="tree" src="img/tree.webp" width="1080" height="1404" alt="A decorated Christmas tree with a gold star, little hanging heads for ornaments, and a pile of presents underneath">
   </div></div>
+
+  <button type="button" id="begin">Get started</button>
 
   <form class="box" id="nameForm" autocomplete="off">
     <div class="bulbs" id="nameBulbs" aria-hidden="true"></div>
@@ -83,7 +85,7 @@
   <button type="button" class="chest" id="chest" aria-label="Open your present"><img class="c-back" alt=""><img class="c-front" alt=""><img class="c-closed" alt=""><img class="c-lid" alt=""></button>
   <div class="prize" id="prize" hidden></div>
   <p id="extraNote" role="status"></p>
-  <div class="choose" id="choose" hidden><button type="button" id="accept">Accept</button><button type="button" id="decline">Decline</button></div>
+  <div class="choose" id="choose" hidden><button type="button" id="accept">Accept</button><a id="acceptLink" target="_blank" rel="noopener" hidden>Accept</a><button type="button" id="decline">Decline</button></div>
   <nav class="after" id="after" aria-label="What next" hidden>
     <a id="extraLink" target="_blank" rel="noopener" hidden></a>
     <div class="pair"><button type="button" class="enjoy">Enjoy the music</button><button type="button" class="replay">Restart video</button></div>

@@ -21,10 +21,10 @@ h1,h2,h3{font-family:"Berkshire Swash",Georgia,serif;font-weight:400;line-height
 /* dark until a song is chosen, and again behind an opened present */
 .room{transition:scale 1.8s var(--out)}
 .room::after{content:"";position:absolute;inset:0;background:#0d0508;opacity:0;transition:opacity 1.3s ease-out}
-.asleep .room{scale:1.07}.asleep .room::after{opacity:.6}[data-state=open] .room::after{opacity:.52}
+.asleep .room{scale:1.07}.asleep:not([data-state=welcome]) .room::after{opacity:.6}[data-state=open] .room::after{opacity:.52}
 .asleep .p,.asleep .box{opacity:0}
-.tree{transition:opacity .9s}.asleep .tree{opacity:.5}
-.asleep .glints,.asleep .fire{visibility:hidden}
+.tree{transition:opacity .9s}.asleep:not([data-state=welcome]) .tree{opacity:.5}
+.asleep:not([data-state=welcome]) :is(.glints,.fire){visibility:hidden}
 #snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
 .lights{position:fixed;top:0;left:0;width:100%;height:120px;overflow:visible}
 
@@ -93,7 +93,7 @@ body:not([data-state=ask],[data-state=burst],[data-state=pick]) .gift .rays{disp
 .flash{position:fixed;inset:0;z-index:4;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 62%,#fff6dc,rgba(255,214,130,.85) 38%,rgba(255,160,60,.35) 75%,rgba(255,140,50,.1));transition:opacity .9s var(--out)}
 [data-state=burst] .flash{opacity:.92;transition:opacity .42s .52s ease-in}
 
-[data-state=name] .gift{visibility:hidden}
+:is([data-state=name],[data-state=welcome]) .gift{visibility:hidden}
 body:not([data-state=name]) .box{opacity:0;transform:translateY(24px);visibility:hidden;transition:opacity .35s,transform .5s var(--glide),visibility 0s .4s}
 [data-state=pick] .dim,[data-state=ask] .dim,[data-state=burst] .dim{opacity:1}
 [data-state=pick] .glow{opacity:.35;transform:scale(.8)}
@@ -190,8 +190,10 @@ dialog :focus-visible,.mini :focus-visible{outline:3px solid #fff;outline-offset
 .letter.signed .from{margin:0;color:#ffdf5e;font-size:clamp(34px,9vw,46px);text-shadow:0 3px 0 #5c0a16}
 #again{background:linear-gradient(#ffdf5e,#f7b21b);color:#3a1a04;box-shadow:0 4px 0 #a5610a}#again:active{box-shadow:0 0 0 #a5610a}
 .greeting{display:none;flex:none;margin:clamp(24px,5svh,60px) 0 0;text-align:center;font:400 clamp(38px,min(12vw,10svh),76px)/1 "Berkshire Swash",Georgia,serif;color:#fff;text-shadow:0 4px 0 #5c0a16,0 12px 30px rgba(0,0,0,.55)}
-[data-state=music] .stage{flex-direction:column;gap:12px}[data-state=music] .wood{flex:1;height:auto;width:100%}
-[data-state=music] .greeting{display:block;animation:pop 1.1s .2s var(--spring) backwards}
+:is([data-state=music],[data-state=welcome]) .stage{flex-direction:column;gap:12px}:is([data-state=music],[data-state=welcome]) .wood{flex:1;height:auto;width:100%}
+#begin{display:none;flex:none;min-height:62px;padding:0 44px;margin:14px 0 clamp(10px,4svh,40px);border-radius:16px;font-size:22px;background:linear-gradient(#ffdf5e,#f7b21b);color:#3a1a04;box-shadow:0 5px 0 #a5610a,0 14px 30px rgba(20,6,4,.5)}#begin:active{box-shadow:0 0 0 #a5610a}#begin:disabled{opacity:1;cursor:default}
+[data-state=welcome] #begin{display:block;animation:up .9s .7s var(--soft) backwards}
+:is([data-state=music],[data-state=welcome]) .greeting{display:block;animation:pop 1.1s .2s var(--spring) backwards}
 .more{display:grid;gap:24px;width:100%;justify-items:center}
 .more:empty{display:none}
 .more h3{font-size:26px;color:var(--red);margin-bottom:10px}
@@ -231,12 +233,13 @@ dialog :focus-visible,.mini :focus-visible{outline:3px solid #fff;outline-offset
 .after .quiet{background:none;box-shadow:none;color:#fff;font-size:15px;min-height:44px;text-decoration:underline;text-underline-offset:3px}
 .extra.done{gap:12px}.extra.done p{font-size:15px}
 .extra.done .prize>img{max-height:44svh}
-[data-state=music] .box{display:none}[data-state=music] .gift{visibility:hidden}
+:is([data-state=music],[data-state=welcome]) .box{display:none}[data-state=music] .gift{visibility:hidden}
 .prize>img{display:block;max-width:min(88vw,520px);max-height:54svh;border-radius:8px;filter:drop-shadow(0 12px 22px rgba(0,0,0,.45));animation:prize 1s var(--soft) backwards}
 @keyframes prize{0%{transform:translateY(34svh) rotate(-9deg) scale(.3);opacity:0}18%{opacity:1}}
 .choose>*,.after>*{animation:up .7s .35s var(--soft) backwards}.choose>:last-child,.after>:last-child{animation-delay:.45s}
 .extra h2{animation:pop .9s var(--spring) backwards}
 .choose{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:min(360px,100%)}
+.choose a{display:grid;place-items:center;min-height:52px;border-radius:12px;background:linear-gradient(#ffdf5e,#f7b21b);color:#3a1a04;font-weight:800;font-size:18px;line-height:1;text-decoration:none;box-shadow:0 4px 0 #a5610a;transition:transform .12s,box-shadow .12s}.choose a:active{transform:translateY(4px);box-shadow:none}
 #decline{background:var(--card);color:var(--deep);box-shadow:0 4px 0 #cbb9a4}
 #decline:active{box-shadow:0 0 0 #cbb9a4}
 .extra :focus-visible{outline-color:var(--gold)}

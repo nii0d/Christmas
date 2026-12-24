@@ -5,7 +5,7 @@ if (window.SONGS?.length) {
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const NOTE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5v10.2a3.4 3.4 0 1 0 2 3.1V8.4l7-1.6v5.9a3.4 3.4 0 1 0 2 3.1V2z"/></svg>';
   const TINTS = [['#c8202f', '#5f0d18'], ['#1f8a5b', '#0c3b2b'], ['#d99a2b', '#7a4508'], ['#3b6fd0', '#182d66'], ['#8a3f9d', '#3d1650']];
-  let now = -1, hushed = false, failed = 0, auto = false, tries = 0, again;
+  let now = -1, hushed = false, failed = 0, auto = false, tries = 0, again, place = 0;
 
   function dress(el, i) {
     const { cover } = SONGS[i], [a, b] = TINTS[i % TINTS.length];
@@ -31,8 +31,8 @@ if (window.SONGS?.length) {
     mini.classList.toggle('paused', off); $('toggle').setAttribute('aria-label', off ? 'Play' : 'Pause');
     if ('mediaSession' in navigator) navigator.mediaSession.playbackState = off ? 'paused' : 'playing';
   }
-  function play(i) {
-    now = i; hushed = false; clearTimeout(again); const s = SONGS[i];
+  function play(i, from = 0) {
+    now = i; place = from; hushed = false; clearTimeout(again); const s = SONGS[i];
     audio.src = s.src; start();
     dress($('nowArt'), i); $('nowTitle').textContent = s.title; $('nowArtist').textContent = s.artist;
     [...$('songs').children].forEach((li, k) => { li.firstChild.classList.toggle('on', k === i); li.firstChild.toggleAttribute('aria-current', k === i); });
@@ -40,9 +40,14 @@ if (window.SONGS?.length) {
   }
   const step = () => { tries = 0; play((now + 1) % SONGS.length); };
   const next = () => { auto = false; step(); };
-  const toggle = () => { hushed = false; if (audio.error) { tries = 0; return play(now); } audio.paused ? start() : audio.pause(); };
+  const toggle = () => { hushed = false; if (audio.error) { tries = 0; return play(now, place); } audio.paused ? start() : audio.pause(); };
 
-  function choose(i) { failed = tries = 0; auto = false; play(i); minimise(); }
+  function choose(i) {
+    failed = tries = 0; auto = false;
+    if (i === now && !audio.error) { hushed = false; if (audio.paused) start(); } // already on: carry on, don't start it over
+    else play(i);
+    minimise();
+  }
   async function minimise() {
     document.dispatchEvent(new Event('songchosen'));
     const from = picker.getBoundingClientRect(); mini.hidden = false; document.body.classList.add('docked');
@@ -71,22 +76,24 @@ if (window.SONGS?.length) {
   // A song someone picked is never swapped for another: try it again, then say so. Only songs that follow on by themselves are skipped.
   audio.onerror = () => {
     if (now < 0) return;
-    if (tries < 2) { again = setTimeout(() => play(now), 1200 * ++tries); return; }
+    if (tries < 2) { again = setTimeout(() => play(now, place), 1200 * ++tries); return; }
     if (auto && ++failed < SONGS.length) return step();
     $('nowArtist').textContent = 'Tap play to retry'; show();
   };
-  audio.ontimeupdate = () => { $('bar').style.transform = `scaleX(${audio.currentTime / audio.duration || 0})`; };
+  // Remember where the song is, in case a phone forgets while the video has the speaker.
+  const catchUp = () => { if (place - audio.currentTime > 1) audio.currentTime = place; };
+  audio.onloadedmetadata = catchUp;
+  audio.ontimeupdate = () => {
+    if (!hushed && audio.currentTime) place = audio.currentTime; $('bar').style.transform = `scaleX(${audio.currentTime / audio.duration || 0})`; };
   if ('mediaSession' in navigator) for (const [k, f] of [['play', toggle], ['pause', toggle], ['nexttrack', next]]) try { navigator.mediaSession.setActionHandler(k, f); } catch { /* not supported */ }
 
   Music.menu = openPicker;
   // Step aside for the friend's video or a voice note, then carry on.
-  Music.hush = () => { if (!audio.paused) { hushed = true; audio.pause(); } };
-  Music.resume = () => { if (hushed) { hushed = false; start(); } };
+  Music.hush = () => { if (!audio.paused) { place = audio.currentTime; hushed = true; audio.pause(); } };
+  Music.resume = () => { if (hushed) { catchUp(); hushed = false; start(); } };
   const inside = e => $('reveal').contains(e.target);
   document.addEventListener('play', e => { if (inside(e)) Music.hush(); }, true);
   for (const k of ['pause', 'ended']) document.addEventListener(k, e => {
     if (inside(e)) setTimeout(() => { if (![...$('reveal').querySelectorAll('video,audio')].some(m => !m.paused)) Music.resume(); }, 500);
   }, true);
-
-  openPicker();
 }
