@@ -23,11 +23,14 @@
 <canvas id="snow" aria-hidden="true"></canvas>
 
 <main class="stage" id="stage">
+  <p class="greeting" aria-hidden="true">Merry Christmas</p>
   <div class="wood"><div class="grove" id="grove">
     <img class="tree" src="img/tree.webp" width="1080" height="1404" alt="A decorated Christmas tree with a gold star, little hanging heads for ornaments, and a pile of presents underneath">
   </div></div>
 
   <form class="box" id="nameForm" autocomplete="off">
+    <div class="bulbs" id="nameBulbs" aria-hidden="true"></div>
+    <svg class="cap" viewBox="0 0 300 34" preserveAspectRatio="none" aria-hidden="true"><path fill="#b9d8f5" d="M2 24C6 10 22 12 34 9 52 2 72 8 92 6c22-6 44 2 62 0 24-6 46 0 66 1 20-5 38 2 52 4 14 0 24 4 26 14 0 8-12 8-18 4-8 6-20 8-28 1-10 6-26 6-34 0-10 5-22 4-30-1-12 8-28 8-38 1-12 5-24 5-34 0-12 7-30 7-40 0-10 5-22 5-30 0C34 38 16 36 14 28 8 32 0 30 2 24"/><path fill="#fff" d="M2 21C6 7 22 9 34 6 52-1 72 5 92 3c22-6 44 2 62 0 24-6 46 0 66 1 20-5 38 2 52 4 14 0 24 4 26 13 0 6-12 6-18 2-8 5-20 7-28 1-10 5-26 5-34 0-10 4-22 3-30-1-12 7-28 7-38 1-12 4-24 4-34 0-12 6-30 6-40 0-10 4-22 4-30 0C34 32 16 31 14 24 8 27 0 26 2 21"/></svg>
     <svg class="holly" viewBox="0 0 120 60" aria-hidden="true">
       <path fill="#1d5a4c" d="M58 34C50 20 44 26 38 14 32 22 24 12 18 20 12 18 8 24 2 26c8 4 10 12 18 10 4 8 12 0 18 8 6-10 14-2 20-10z"/>
       <path fill="#17473d" d="M62 34c8-14 14-8 20-20 6 8 14-2 20 6 6-2 10 4 16 6-8 4-10 12-18 10-4 8-12 0-18 8-6-10-14-2-20-10z"/>
@@ -45,7 +48,7 @@
 
   <div class="dim"></div>
   <div class="gift" id="gift"><div class="drift" id="drift"><div class="body" id="body">
-    <div class="glow"></div>
+    <div class="rays"></div><div class="glow"></div>
     <img class="lid" alt=""><img class="back" alt="">
     <div class="tag" id="tag" hidden>
       <svg class="string" viewBox="0 0 60 60" aria-hidden="true"><path fill="none" stroke="#f6c343" stroke-width="4" stroke-linecap="round" d="M30 56C4 34 8 6 24 8s14 26 6 48C44 40 54 26 46 16"/></svg>
@@ -57,23 +60,41 @@
         <button type="submit">Unwrap it</button>
         <button type="button" class="quiet" id="notMe">That’s not me</button>
       </form>
+      <div class="bulbs" id="tagBulbs" aria-hidden="true"></div>
+      <svg class="cap" viewBox="0 0 300 34" preserveAspectRatio="none" aria-hidden="true"><path fill="#b9d8f5" d="M2 24C6 10 22 12 34 9 52 2 72 8 92 6c22-6 44 2 62 0 24-6 46 0 66 1 20-5 38 2 52 4 14 0 24 4 26 14 0 8-12 8-18 4-8 6-20 8-28 1-10 6-26 6-34 0-10 5-22 4-30-1-12 8-28 8-38 1-12 5-24 5-34 0-12 7-30 7-40 0-10 5-22 5-30 0C34 38 16 36 14 28 8 32 0 30 2 24"/><path fill="#fff" d="M2 21C6 7 22 9 34 6 52-1 72 5 92 3c22-6 44 2 62 0 24-6 46 0 66 1 20-5 38 2 52 4 14 0 24 4 26 13 0 6-12 6-18 2-8 5-20 7-28 1-10 5-26 5-34 0-10 4-22 3-30-1-12 7-28 7-38 1-12 4-24 4-34 0-12 6-30 6-40 0-10 4-22 4-30 0C34 32 16 31 14 24 8 27 0 26 2 21"/></svg>
     </div>
     <img class="front" alt=""><img class="closed" alt="">
   </div></div></div>
 </main>
 
+<div class="flash" aria-hidden="true"></div>
 <article class="reveal" id="reveal" hidden>
   <h2 id="wish" tabindex="-1"></h2>
-  <div class="frame" id="frame" hidden><div class="screen" id="screen"></div></div>
+  <div class="frame" id="frame" hidden><div class="screen" id="screen"></div><div class="bulbs" id="frameBulbs" aria-hidden="true"></div><svg class="cap" viewBox="0 0 300 34" preserveAspectRatio="none" aria-hidden="true"><path fill="#b9d8f5" d="M2 24C6 10 22 12 34 9 52 2 72 8 92 6c22-6 44 2 62 0 24-6 46 0 66 1 20-5 38 2 52 4 14 0 24 4 26 14 0 8-12 8-18 4-8 6-20 8-28 1-10 6-26 6-34 0-10 5-22 4-30-1-12 8-28 8-38 1-12 5-24 5-34 0-12 7-30 7-40 0-10 5-22 5-30 0C34 38 16 36 14 28 8 32 0 30 2 24"/><path fill="#fff" d="M2 21C6 7 22 9 34 6 52-1 72 5 92 3c22-6 44 2 62 0 24-6 46 0 66 1 20-5 38 2 52 4 14 0 24 4 26 13 0 6-12 6-18 2-8 5-20 7-28 1-10 5-26 5-34 0-10 4-22 3-30-1-12 7-28 7-38 1-12 4-24 4-34 0-12 6-30 6-40 0-10 4-22 4-30 0C34 32 16 31 14 24 8 27 0 26 2 21"/></svg></div>
   <section class="letter" id="letter"></section>
   <div class="more" id="more"></div>
+  <div class="pair" id="pair" hidden><button type="button" class="enjoy">Enjoy the music</button><button type="button" class="replay">Restart video</button></div>
   <button type="button" id="again">Wrap it back up</button>
 </article>
+
+<div class="extra" id="extra" role="dialog" aria-modal="true" aria-labelledby="extraTitle" hidden>
+  <div class="rays"></div>
+  <h2 id="extraTitle" tabindex="-1"></h2>
+  <button type="button" class="chest" id="chest" aria-label="Open your present"><img class="c-back" alt=""><img class="c-front" alt=""><img class="c-closed" alt=""><img class="c-lid" alt=""></button>
+  <div class="prize" id="prize" hidden></div>
+  <p id="extraNote" role="status"></p>
+  <div class="choose" id="choose" hidden><button type="button" id="accept">Accept</button><button type="button" id="decline">Decline</button></div>
+  <nav class="after" id="after" aria-label="What next" hidden>
+    <a id="extraLink" target="_blank" rel="noopener" hidden></a>
+    <div class="pair"><button type="button" class="enjoy">Enjoy the music</button><button type="button" class="replay">Restart video</button></div>
+    <button type="button" class="quiet" id="extraDone">Back to your message</button>
+  </nav>
+</div>
 
 <dialog id="picker" aria-labelledby="pickTitle">
   <header>
     <div class="art" id="collage"></div>
-    <div><h2 id="pickTitle">Christmas songs</h2><p>Pick one to play while you open your present</p></div>
+    <div><h2 id="pickTitle">Christmas songs</h2><p id="pickNote">Pick one to play while you open your present</p></div>
     <button type="button" id="shuffle" aria-label="Play a random song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg></button>
     <button type="button" id="closePicker" aria-label="Close" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.6 4.6 6l6 6-6 6L6 19.4l6-6 6 6 1.4-1.4-6-6 6-6L18 4.6l-6 6z"/></svg></button>
   </header>

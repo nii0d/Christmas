@@ -44,6 +44,7 @@ if (window.SONGS?.length) {
 
   function choose(i) { failed = tries = 0; auto = false; play(i); minimise(); }
   async function minimise() {
+    document.dispatchEvent(new Event('songchosen'));
     const from = picker.getBoundingClientRect(); mini.hidden = false; document.body.classList.add('docked');
     const to = mini.getBoundingClientRect();
     if (!calm) {
@@ -77,6 +78,7 @@ if (window.SONGS?.length) {
   audio.ontimeupdate = () => { $('bar').style.transform = `scaleX(${audio.currentTime / audio.duration || 0})`; };
   if ('mediaSession' in navigator) for (const [k, f] of [['play', toggle], ['pause', toggle], ['nexttrack', next]]) try { navigator.mediaSession.setActionHandler(k, f); } catch { /* not supported */ }
 
+  Music.menu = openPicker;
   // Step aside for the friend's video or a voice note, then carry on.
   Music.hush = () => { if (!audio.paused) { hushed = true; audio.pause(); } };
   Music.resume = () => { if (hushed) { hushed = false; start(); } };
