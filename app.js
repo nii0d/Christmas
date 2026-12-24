@@ -4,6 +4,16 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const wait = ms => new Promise(r => setTimeout(r, calm ? 0 : ms));
 const BULBS = ['#ff5a5f', '#ffd35c', '#5ed39b', '#6db7ff', '#ff9a4d'];
 
+/* ---------- real 3D presents ---------- */
+// Fetched while they choose a song. Anything that goes wrong just means the pictures are used instead.
+let load3d = null, real = null, rocker = null;
+const get3d = () => load3d ??= calm || navigator.connection?.saveData ? Promise.resolve(null) : import('./3d/present.js').then(m => { m.cue.on = (name, v) => { if (name === 'shake') Music.dip?.(v + 1300); Sfx[name](v); }; return m; }).catch(e => { console.warn('No 3D here, using pictures.', e); return null; });
+async function ready3d(i) {
+  try { return await Promise.race([get3d().then(async m => m && await m.prepare(i) ? m : null), new Promise(r => setTimeout(r, 2500, null))]); }
+  catch (e) { console.warn('No 3D here, using pictures.', e); return null; }
+}
+function end3d() { rocker?.stop(); rocker = null; real?.unmount(); real = null; body.classList.remove('three', 'boom'); }
+
 /* ---------- the pile ---------- */
 // The pictures are rendered from 3D models (see the art folder). For each present: how high its opening is and half its width, as fractions of the picture.
 const PRESENTS = [[.491, .35], [.639, .288], [.421, .355], [.534, .335], [.453, .341], [.547, .309], [.604, .317], [.566, .315], [.45, .355]];
@@ -14,6 +24,17 @@ $('grove').insertAdjacentHTML('beforeend',
   // Lights that blink together share one layer, so a phone animates three things instead of fourteen.
   [0, 1, 2].map(g => `<b class="glints" style="--d:${-g * 1.07}s">${SPARKS.filter((_, i) => i % 3 === g).map(([x, y]) => `<i class="spark" style="left:${x}%;top:${y * .977}%"></i>`).join('')}</b>`).join('') +
   PILE.map(([i, x, y, w]) => `<div class="p" id="p${i}" style="left:${x}%;bottom:${y}%;width:${w}%"><img src="img/gift${i}g.webp" alt=""><img src="img/gift${i}s.webp" alt=""></div>`).join(''));
+
+// Now and then a present can't keep still, and any of them hops when it's touched.
+function hop(p) {
+  const pic = p?.lastElementChild; if (calm || !pic || pic.getAnimations().length || p.classList.contains('gone')) return;
+  pic.animate([{ scale: '1 1', translate: '0 0', rotate: '0deg' }, { scale: '1.09 .88', translate: '0 0', offset: .16 }, { scale: '.94 1.09', translate: '0 -13%', rotate: '-5deg', offset: .4 }, { scale: '.97 1.04', translate: '0 -9%', rotate: '4deg', offset: .55 }, { scale: '1.08 .9', translate: '0 0', rotate: '0deg', offset: .74 }, { scale: '.98 1.03', offset: .88 }, { scale: '1 1', translate: '0 0', rotate: '0deg' }], { duration: 820, easing: 'ease-in-out' });
+}
+setInterval(() => { if (['name', 'music'].includes(body.dataset.state) && !body.classList.contains('asleep') && !$('picker').open && !document.hidden) hop($('p' + Math.floor(Math.random() * PRESENTS.length))); }, 1900);
+$('grove').addEventListener('pointerdown', e => { const p = e.target.closest('.p'); if (p) { navigator.vibrate?.(8); hop(p); } });
+// The title falls into place letter by letter.
+$('greeting').ariaLabel = $('greeting').textContent; let nth = 0;
+$('greeting').innerHTML = $('greeting').textContent.split(' ').map(w => `<span class="word" aria-hidden="true">${[...w].map(l => `<i style="--n:${nth++}">${l}</i>`).join('')}</span>`).join(' ');
 
 function hang() {
   const w = innerWidth, n = Math.max(1, Math.round(w / 380)), span = w / n, sag = w < 740 ? 34 : 70, el = document.querySelector('.lights');
@@ -74,7 +95,7 @@ $('begin').onclick = async () => {
   const a = $('grove').getBoundingClientRect(); body.dataset.state = 'name'; const b = $('grove').getBoundingClientRect();
   $('greeting').getAnimations().forEach(x => x.cancel()); // it's needed again at the end
   if (!calm) $('grove').animate([{ transformOrigin: '0 0', transform: `translate(${a.left - b.left}px,${a.top - b.top}px) scale(${a.width / b.width})` }, { transformOrigin: '0 0', transform: 'none' }], { duration: 900, easing: 'cubic-bezier(.45,0,.15,1)' });
-  Music.menu?.();
+  Music.menu?.(); setTimeout(get3d, 700);
 };
 
 /* ---------- sparks from the fire, and confetti ---------- */
@@ -170,8 +191,9 @@ async function pick() {
   gift.style.setProperty('--rim', PRESENTS[i][0]); gift.style.setProperty('--half', PRESENTS[i][1]);
   pic('closed').src = `img/gift${i}.webp`; pic('back').src = `img/gift${i}b.webp`; pic('front').src = `img/gift${i}f.webp`; pic('lid').src = `img/gift${i}l.webp`;
   // Have every picture ready first: nothing loads or decodes while it moves.
-  await Promise.all([...['closed', 'back', 'front', 'lid'].map(s => pic(s).decode().catch(() => {})), keyboardAway()]);
-  const chosen = $('p' + i); $('nameForm').getAnimations().forEach(a => a.finish()); chosen.getAnimations().forEach(a => a.finish());
+  const [three] = await Promise.all([ready3d(i), ...['closed', 'back', 'front', 'lid'].map(s => pic(s).decode().catch(() => {})), keyboardAway()]);
+  if (three?.mount($('body'), i)) { real = three; body.classList.add('three'); }
+  const chosen = $('p' + i); $('nameForm').getAnimations().forEach(a => a.finish()); chosen.getAnimations({ subtree: true }).forEach(a => a.finish());
   navigator.vibrate?.(12);
   // It stirs before it flies.
   if (!calm) await chosen.animate([{ rotate: '0deg', translate: '0 0' }, { rotate: '-5deg', translate: '0 -3%' }, { rotate: '5deg', translate: '0 -6%' }, { rotate: '-3deg', translate: '0 -3%' }, { rotate: '0deg', translate: '0 0' }], { duration: 420, easing: 'ease-in-out' }).finished;
@@ -183,16 +205,17 @@ async function pick() {
     moves.forEach(m => m.pause());
     body.dataset.state = 'pick'; $('p' + i).classList.add('gone');
     await nextFrame(); // let the first frame settle, then set off together
-    const t = document.timeline.currentTime; moves.forEach(m => { m.play(); m.startTime = t; });
+    const t = document.timeline.currentTime; moves.forEach(m => { m.play(); m.startTime = t; }); real?.fly(1500);
     await Promise.all(moves.map(m => m.finished)); moves.forEach(m => m.cancel()); getComputedStyle(gift).transform; // reading it lets the next glide start from here instead of jumping
   } else { body.dataset.state = 'pick'; $('p' + i).classList.add('gone'); }
-  body.dataset.state = 'ask'; $('tag').hidden = false; tagLights();
+  body.dataset.state = 'ask'; $('tag').hidden = false; tagLights(); real?.lift();
   // On a small phone, or with a long question, let the present sink further so the whole tag fits.
   const size = gift.offsetHeight, top = gift.offsetTop + size * (1.11 - PRESENTS[i][0]) + $('stage').offsetHeight * .2 - $('tag').offsetHeight;
   gift.style.setProperty('--sink', Math.min(Math.max(0, 28 - top), size * .4) + 'px');
   if (!touch) $('askInput').focus({ preventScroll: true }); // on phones the keyboard waits for a tap
 }
 function putBack() {
+  end3d();
   if (friend) $('p' + present()).classList.remove('gone');
   friend = null; $('tag').hidden = true; $('tag').classList.remove('no');
   $('nameInput').value = $('askInput').value = ''; say('nameNote', ''); say('askNote', '');
@@ -239,8 +262,10 @@ $('askForm').onsubmit = e => {
     const content = await Gift.unlock(vault.content, Uint8Array.from(atob(raw), c => c.charCodeAt(0)));
     fill(content);
     await keyboardAway();
-    body.dataset.state = 'burst'; await wait(250); navigator.vibrate?.([15, 60, 25]); confetti(); await wait(720);
-    body.dataset.state = 'open'; $('reveal').hidden = false; scrollTo(0, 0);
+    body.dataset.state = 'burst';
+    if (real) await real.burst(() => navigator.vibrate?.(30), () => { body.classList.add('boom'); navigator.vibrate?.([20, 40, 60]); confetti($('body')); });
+    else { await wait(250); Sfx.pop(); navigator.vibrate?.([15, 60, 25]); confetti(); await wait(720); }
+    body.dataset.state = 'open'; end3d(); $('reveal').hidden = false; scrollTo(0, 0);
     $('wish').focus({ preventScroll: true });
     if ($('screen').querySelector('iframe')) Music.hush(); // YouTube can't tell us when it starts, so stop the song first
     $('screen').querySelector('video')?.play().catch(() => {}); // if the browser blocks it, the play button is there
@@ -311,11 +336,15 @@ async function showExtra() {
   const i = (present() + 4) % PRESENTS.length, box = $('chest'), pic = s => box.querySelector('.c-' + s);
   box.style.setProperty('--rim', PRESENTS[i][0]);
   for (const [s, f] of [['closed', ''], ['back', 'b'], ['front', 'f'], ['lid', 'l']]) pic(s).src = `img/gift${i}${f}.webp`;
-  await Promise.all(['closed', 'back', 'front', 'lid'].map(s => pic(s).decode().catch(() => {})));
+  const [three] = await Promise.all([ready3d(i), ...['closed', 'back', 'front', 'lid'].map(s => pic(s).decode().catch(() => {}))]);
   $('extraTitle').textContent = 'Now time for your actual present'; say('extraNote', 'Tap the box to open it');
   $('prize').replaceChildren(); $('prize').hidden = $('choose').hidden = $('after').hidden = $('extraLink').hidden = true; $('extra').classList.remove('done');
   box.hidden = false; box.disabled = false; box.className = 'chest';
   $('extra').hidden = false; $('reveal').inert = true; body.classList.add('more-to-come');
+  if (three?.mount(box, i, { shade: 1 })) {
+    real = three; body.classList.add('three'); say('extraNote', 'Drag to spin it, tap to open it');
+    real.drop().then(() => { if (real) rocker = real.rock(box); });
+  }
   box.focus({ preventScroll: true });
 }
 function finish(kept) { // the menu once they've accepted or declined
@@ -327,16 +356,19 @@ function finish(kept) { // the menu once they've accepted or declined
 }
 function hideExtra() { $('extra').hidden = true; $('reveal').inert = false; body.classList.remove('more-to-come'); }
 
-$('chest').onclick = async () => {
-  const box = $('chest'); box.disabled = true;
+$('chest').onclick = async e => {
+  const box = $('chest'); if (real && (!rocker || (e.detail && rocker.dragged()))) return; // still landing, or they were only turning it
+  box.disabled = true;
   try {
     const slow = setTimeout(() => say('extraNote', 'Untying the ribbon…'), 250);
     const blob = await prize().finally(() => clearTimeout(slow));
     const img = make('img', { alt: 'Your present', src: blobUrl(blob) }); await img.decode();
     extra.ready = blob; say('extraNote', '');
-    box.classList.add('open'); navigator.vibrate?.([15, 60, 25]); await wait(420); confetti(box); await wait(480);
+    if (real) {
+      rocker.stop(); await real.open(() => { navigator.vibrate?.([20, 40, 60]); confetti(box); }); await real.sink(); end3d();
+    } else { box.classList.add('open'); Sfx.pop(); navigator.vibrate?.([15, 60, 25]); await wait(420); confetti(box); await wait(480); }
     box.hidden = true; $('extraTitle').textContent = 'This one’s yours';
-    $('prize').replaceChildren(img); $('prize').hidden = $('choose').hidden = false;
+    $('prize').replaceChildren(img); $('prize').style.setProperty('--pic', `url("${img.src}")`); $('prize').classList.add('lit'); $('prize').hidden = $('choose').hidden = false;
     const { link } = extra.file; // a gift that lives on another page: Accept is the way there
     $('accept').hidden = !!link; $('acceptLink').hidden = !link; if (link) $('acceptLink').href = link;
     (link ? $('acceptLink') : $('accept')).focus({ preventScroll: true });
@@ -366,7 +398,7 @@ $('acceptLink').onclick = () => setTimeout(() => { // the link opens by itself; 
   $('extraTitle').textContent = 'It’s yours. Enjoy!'; say('extraNote', 'Press and hold the picture to save it.'); finish(true);
 }, 300);
 $('decline').onclick = async () => {
-  $('choose').hidden = true; $('extraTitle').textContent = ''; say('extraNote', '');
+  $('choose').hidden = true; $('extraTitle').textContent = ''; say('extraNote', ''); $('prize').classList.remove('lit');
   if (!calm) await shred($('prize').querySelector('img'));
   $('prize').hidden = true; $('prize').replaceChildren(); extra.ready = null;
   $('extraTitle').textContent = 'Fairs'; finish(false);

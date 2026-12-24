@@ -84,6 +84,16 @@ input:focus{outline:3px solid #1f4fae;outline-offset:0;border-color:#1f4fae}
 .glow{position:absolute;left:50%;bottom:calc(var(--rim)*100% - 90%);width:180%;height:180%;margin-left:-90%;border-radius:50%;opacity:0;transform:scale(.4);transition:opacity .8s,transform .9s var(--glide);background:radial-gradient(closest-side,rgba(255,226,160,.95),rgba(255,190,100,.5) 35%,rgba(255,170,80,0))}
 .lid{transform-origin:50% calc((1 - var(--rim) - .08)*100%)}
 
+/* the real 3D present: a canvas larger than the picture it replaces, so the lid has room to fly */
+.gl{position:absolute;left:-50%;top:-110%;width:200%;height:260%;max-width:none;pointer-events:none}
+.real>img{visibility:hidden!important}
+.three .glow{transition:opacity .8s,transform 1.4s var(--glide)}
+.three[data-state=burst] .flash{opacity:0}
+.three.boom[data-state=burst] .flash{opacity:.95;transition:opacity .4s .06s ease-in}
+.three[data-state=burst]:not(.boom) .glow{opacity:.7;transform:scale(1)}
+.three .tag{animation-name:rise3}@keyframes rise3{from{transform:translateY(5%) scale(.12)}}
+.three[data-state=burst] .tag{transform:translateY(5%) scale(.1);transition:transform .3s ease-in,opacity .1s .24s}
+
 /* slow rays of light behind a present */
 .rays{position:absolute;left:50%;top:50%;width:max(150vw,900px);aspect-ratio:1;margin:calc(max(150vw,900px)/-2) 0 0 calc(max(150vw,900px)/-2);border-radius:50%;pointer-events:none;opacity:0;transition:opacity .8s;background:repeating-conic-gradient(rgba(255,214,130,.34) 0 9deg,rgba(255,214,130,0) 9deg 24deg);-webkit-mask:radial-gradient(closest-side,#000,#0000 88%);mask:radial-gradient(closest-side,#000,#0000 88%);animation:turn 60s linear infinite}
 @keyframes turn{to{rotate:360deg}}
@@ -193,7 +203,12 @@ dialog :focus-visible,.mini :focus-visible{outline:3px solid #fff;outline-offset
 :is([data-state=music],[data-state=welcome]) .stage{flex-direction:column;gap:12px}:is([data-state=music],[data-state=welcome]) .wood{flex:1;height:auto;width:100%}
 #begin{display:none;flex:none;min-height:62px;padding:0 44px;margin:14px 0 clamp(10px,4svh,40px);border-radius:16px;font-size:22px;background:linear-gradient(#ffdf5e,#f7b21b);color:#3a1a04;box-shadow:0 5px 0 #a5610a,0 14px 30px rgba(20,6,4,.5)}#begin:active{box-shadow:0 0 0 #a5610a}#begin:disabled{opacity:1;cursor:default}
 [data-state=welcome] #begin{display:block;animation:up .9s .7s var(--soft) backwards}
-:is([data-state=music],[data-state=welcome]) .greeting{display:block;animation:pop 1.1s .2s var(--spring) backwards}
+:is([data-state=music],[data-state=welcome]) .greeting{display:block;}
+.word{white-space:nowrap}.word i{display:inline-block;font-style:normal;animation:letter 1s calc(.25s + var(--n)*.045s) var(--spring) backwards}
+@keyframes letter{0%{transform:translateY(-1.6em) rotate(-14deg);opacity:0}20%{opacity:1}}
+.p{cursor:pointer}.p img{transform-origin:50% 88%;pointer-events:none}
+#begin{position:relative;overflow:hidden}#begin::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,#fff0 40%,#fffb 50%,#fff0 60%);transform:translateX(-100%);animation:sheen 3.6s 2s ease-in-out infinite}
+@keyframes sheen{0%{transform:translateX(-100%)}30%,100%{transform:translateX(100%)}}
 .more{display:grid;gap:24px;width:100%;justify-items:center}
 .more:empty{display:none}
 .more h3{font-size:26px;color:var(--red);margin-bottom:10px}
@@ -213,7 +228,7 @@ dialog :focus-visible,.mini :focus-visible{outline:3px solid #fff;outline-offset
 .extra h2:empty,.extra p:empty{display:none}
 .extra p{margin:0;font-weight:700;max-width:24em}
 .chest{position:relative;flex:none;width:min(340px,78vw,46svh);aspect-ratio:1;min-height:0;padding:0;background:none;box-shadow:none;border-radius:20px;animation:land 1.1s .15s var(--soft) backwards}
-.chest:hover{background:none}.chest:active{transform:scale(.96);box-shadow:none}.chest:disabled{opacity:1}
+.chest.real{animation:none;touch-action:none;cursor:grab}.chest.real:active{transform:none;cursor:grabbing}.chest.real:focus-visible{outline:none;background:radial-gradient(closest-side,rgba(255,214,130,.3),rgba(255,214,130,0))}.chest:hover{background:none}.chest:active{transform:scale(.96);box-shadow:none}.chest:disabled{opacity:1}
 @keyframes land{from{transform:translateY(-90svh)}}
 .chest img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .chest:not(.open) :is(.c-back,.c-front,.c-lid),.chest.open .c-closed{visibility:hidden}
@@ -235,8 +250,10 @@ dialog :focus-visible,.mini :focus-visible{outline:3px solid #fff;outline-offset
 .extra.done{gap:12px}.extra.done p{font-size:15px}
 .extra.done .prize>img{max-height:44svh}
 :is([data-state=music],[data-state=welcome]) .box{display:none}[data-state=music] .gift{visibility:hidden}
-.prize>img{display:block;max-width:min(88vw,520px);max-height:54svh;border-radius:8px;filter:drop-shadow(0 12px 22px rgba(0,0,0,.45));animation:prize 1s var(--soft) backwards}
-@keyframes prize{0%{transform:translateY(34svh) rotate(-9deg) scale(.3);opacity:0}18%{opacity:1}}
+.prize>img{display:block;max-width:min(88vw,520px);max-height:54svh;border-radius:8px;filter:drop-shadow(0 12px 22px rgba(0,0,0,.45));animation:prize 1.25s var(--out) backwards}
+@keyframes prize{0%{transform:perspective(900px) translateY(26svh) rotateY(-360deg) rotate(-9deg) scale(.25);opacity:0}15%{opacity:1}100%{transform:perspective(900px)}}
+.prize{position:relative}.prize.lit::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,#fff0 42%,#fff9 50%,#fff0 58%) 0 0/300% 100% no-repeat;-webkit-mask:var(--pic) 0 0/100% 100%;mask:var(--pic) 0 0/100% 100%;animation:sweep 1.3s 1.1s ease-in-out both}
+@keyframes sweep{from{background-position:130% 0}to{background-position:-30% 0}}
 .choose>*,.after>*{animation:up .7s .35s var(--soft) backwards}.choose>:last-child,.after>:last-child{animation-delay:.45s}
 .extra h2{animation:pop .9s var(--spring) backwards}
 .choose{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:min(360px,100%)}
