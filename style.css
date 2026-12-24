@@ -231,6 +231,7 @@ dialog :focus-visible,.mini :focus-visible{outline:3px solid #fff;outline-offset
 .reveal .pair{animation-delay:.1s}.reveal .pair:not([hidden])~#again{background:none;color:#fff;box-shadow:none;font-size:15px;min-height:44px;text-decoration:underline;text-underline-offset:3px;margin-top:-22px}
 .after a{display:grid;place-items:center;min-height:52px;padding:0 20px;border-radius:12px;background:#1ed760;color:#06250f;font-weight:800;font-size:18px;text-decoration:none;box-shadow:0 4px 0 #0c7a35;margin-bottom:4px}
 .after .quiet{background:none;box-shadow:none;color:#fff;font-size:15px;min-height:44px;text-decoration:underline;text-underline-offset:3px}
+.extra.words p{font-size:clamp(20px,5.6vw,27px);line-height:1.45;max-width:17em;text-wrap:balance;overflow-wrap:anywhere;animation:pop .9s var(--soft) backwards}.extra.words{gap:30px}#proceed{min-width:200px;animation:up .7s .4s var(--soft) backwards}
 .extra.done{gap:12px}.extra.done p{font-size:15px}
 .extra.done .prize>img{max-height:44svh}
 :is([data-state=music],[data-state=welcome]) .box{display:none}[data-state=music] .gift{visibility:hidden}

@@ -5,7 +5,7 @@ if (window.SONGS?.length) {
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const NOTE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5v10.2a3.4 3.4 0 1 0 2 3.1V8.4l7-1.6v5.9a3.4 3.4 0 1 0 2 3.1V2z"/></svg>';
   const TINTS = [['#c8202f', '#5f0d18'], ['#1f8a5b', '#0c3b2b'], ['#d99a2b', '#7a4508'], ['#3b6fd0', '#182d66'], ['#8a3f9d', '#3d1650']];
-  let now = -1, hushed = false, failed = 0, auto = false, tries = 0, again, place = 0;
+  let now = -1, hushed = false, failed = 0, auto = false, tries = 0, again, place = 0, wanted = false; // wanted: they'd like music on, whoever or whatever paused it
 
   function dress(el, i) {
     const { cover } = SONGS[i], [a, b] = TINTS[i % TINTS.length];
@@ -39,11 +39,11 @@ if (window.SONGS?.length) {
     if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: s.title, artist: s.artist, artwork: s.cover ? [{ src: new URL(s.cover, location).href }] : [] });
   }
   const step = () => { tries = 0; play((now + 1) % SONGS.length); };
-  const next = () => { auto = false; step(); };
-  const toggle = () => { hushed = false; if (audio.error) { tries = 0; return play(now, place); } audio.paused ? start() : audio.pause(); };
+  const next = () => { auto = false; wanted = true; step(); };
+  const toggle = () => { hushed = false; wanted = audio.paused || !!audio.error; if (audio.error) { tries = 0; return play(now, place); } audio.paused ? start() : audio.pause(); };
 
   function choose(i) {
-    failed = tries = 0; auto = false;
+    failed = tries = 0; auto = false; wanted = true;
     if (i === now && !audio.error) { hushed = false; if (audio.paused) start(); } // already on: carry on, don't start it over
     else play(i);
     minimise();
@@ -89,11 +89,15 @@ if (window.SONGS?.length) {
 
   Music.menu = openPicker;
   // Step aside for the friend's video or a voice note, then carry on.
-  Music.hush = () => { if (!audio.paused) { place = audio.currentTime; hushed = true; audio.pause(); } };
-  Music.resume = () => { if (hushed) { catchUp(); hushed = false; start(); } };
+  // Phones often pause the song themselves before we can, so what counts is whether it was wanted, not whether it was still playing.
+  Music.hush = () => { if (!hushed) { place = audio.currentTime || place; hushed = true; } audio.pause(); };
+  const carryOn = () => { if (wanted && !hushed && audio.paused && !audio.error && !talking()) { catchUp(); start(); } };
+  Music.resume = () => { if (!hushed) return; hushed = false; carryOn(); setTimeout(carryOn, 1200); }; // a second try, if the phone was still busy with the video
+  document.addEventListener('click', e => { if (!mini.contains(e.target) && !picker.contains(e.target)) carryOn(); }, true); // some phones only allow sound from a tap: take the next one
+  const talking = () => [...$('reveal').querySelectorAll('video,audio')].some(m => !m.paused && !m.ended);
   const inside = e => $('reveal').contains(e.target);
   document.addEventListener('play', e => { if (inside(e)) Music.hush(); }, true);
   for (const k of ['pause', 'ended']) document.addEventListener(k, e => {
-    if (inside(e)) setTimeout(() => { if (![...$('reveal').querySelectorAll('video,audio')].some(m => !m.paused)) Music.resume(); }, 500);
+    if (inside(e)) setTimeout(() => { if (!talking()) Music.resume(); }, 500);
   }, true);
 }

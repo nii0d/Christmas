@@ -251,7 +251,7 @@ $('askForm').onsubmit = e => {
 const make = (tag, props) => Object.assign(document.createElement(tag), props);
 function fill(c) {
   $('pair').hidden = true;
-  extra = c.gift ? { file: c.gift, seen: false } : null;
+  extra = c.gift || c.video ? { file: c.gift, note: c.note, seen: false } : null; // no gift: straight to the ending
   const only = c.message.trim(), short = only && only.length < 60 && !only.includes('\n'); // a one-line wish is the heading itself
   $('wish').textContent = short ? only : `Merry Christmas, ${c.name}!`;
   $('screen').replaceChildren();
@@ -281,18 +281,33 @@ function fill(c) {
 /* ---------- the second present, after the video ---------- */
 // Fetched once the video is in, so the two don't compete for the connection.
 const prize = () => extra.blob ??= unlockBlob(extra.file).catch(e => { extra && (extra.blob = null); throw e; });
-$('screen').addEventListener('playing', () => { if (extra) prize().catch(() => {}); }, true);
+$('screen').addEventListener('playing', () => { if (extra?.file) prize().catch(() => {}); }, true);
 $('screen').addEventListener('ended', async e => {
-  if (extra?.seen) return $('pair').scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' }); // a replay: bring the buttons into view
+  if (extra?.file && extra.seen) return $('pair').scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' }); // a replay: bring the buttons into view
   if (!extra) return;
   if (document.fullscreenElement) await document.exitFullscreen().catch(() => {});
   else if (e.target.webkitDisplayingFullscreen) e.target.webkitExitFullscreen();
   await wait(500); showExtra();
 }, true);
 
+// A few words first, if there are any; Proceed leads on to the present.
+function showNote() {
+  $('chest').hidden = $('prize').hidden = $('choose').hidden = $('after').hidden = true; $('extra').classList.remove('done');
+  $('extraTitle').textContent = ''; say('extraNote', extra.note); $('extra').classList.add('words'); $('proceed').hidden = false;
+  $('extra').hidden = false; $('reveal').inert = true; body.classList.add('more-to-come');
+  $('proceed').focus({ preventScroll: true });
+}
+$('proceed').onclick = () => { extra.note = ''; showExtra(); };
 async function showExtra() {
-  if (!extra || extra.seen || body.dataset.state !== 'open') return;
+  if (!extra || (extra.file && extra.seen) || body.dataset.state !== 'open') return;
+  if (extra.note) { $('screen').querySelector('video')?.pause(); return showNote(); }
   extra.seen = true; $('screen').querySelector('video')?.pause();
+  $('proceed').hidden = true; $('extra').classList.remove('words');
+  if (!extra.file) { // nothing more to unwrap: just the two buttons
+    $('chest').hidden = $('prize').hidden = $('extraLink').hidden = true; $('extraTitle').textContent = 'Merry Christmas!'; say('extraNote', '');
+    $('extra').hidden = false; $('reveal').inert = true; body.classList.add('more-to-come');
+    return finish(false);
+  }
   const i = (present() + 4) % PRESENTS.length, box = $('chest'), pic = s => box.querySelector('.c-' + s);
   box.style.setProperty('--rim', PRESENTS[i][0]);
   for (const [s, f] of [['closed', ''], ['back', 'b'], ['front', 'f'], ['lid', 'l']]) pic(s).src = `img/gift${i}${f}.webp`;
@@ -306,7 +321,7 @@ async function showExtra() {
 function finish(kept) { // the menu once they've accepted or declined
   $('choose').hidden = true; $('after').hidden = $('pair').hidden = false; // the same two buttons wait under the video
   document.querySelectorAll('.replay').forEach(b => { b.hidden = $('frame').hidden; }); $('extra').classList.add('done');
-  const { link, linkText } = extra.file;
+  const { link, linkText } = extra.file ?? {};
   if (kept && link) { $('extraLink').hidden = false; $('extraLink').href = link; $('extraLink').textContent = linkText; }
   (kept && link ? $('extraLink') : $('after').querySelector('.enjoy')).focus({ preventScroll: true });
 }
